@@ -1,0 +1,25 @@
+comando para criar um banco de dados no docker
+ 
+docker run --name <nome banco> -e POSTGRES_USER=<nome-usuario> -e POSTGRES_PASSWORD=<senha> -e POSTGRES_DB=<nome-db> -p porta:porta POSTGRES_DB
+
+criar o dev-burguer-api:
+
+docker run -name dev-burguer-api -e POSTGRES_USER=admin -e POSTGRES_PASSWORD=admin1234 -e POSTGRES_DB=dev-burguer-dv -p 5432:5432 POSTGRES_DB
+
+primeiro criar banco de dados 
+depois criar model, viwe e controller
+
+model de usuarios criado é User.js
+
+criar UserController.js
+    métodos: store -> criar
+             index -> listar
+             show  -> mostrar um dado
+             update -> atualiza dados
+             delete  -> remover dados
+
+Métodos HTTP:
+    POST : criar
+    PUT/PATH  : atualizar
+    GET  : buscar
+    DELETE : deletar
