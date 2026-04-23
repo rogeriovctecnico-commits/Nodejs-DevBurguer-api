@@ -7,7 +7,6 @@
 	},
 	"files": {
 		"ignoreUnknown": false
-		
 	},
 	"formatter": {
 		"enabled": true,
@@ -16,7 +15,10 @@
 	"linter": {
 		"enabled": true,
 		"rules": {
-			"recommended": true
+			"recommended": true,
+			"complexity": {
+				"noThisInStatic": "off"
+			}
 		}
 	},
 	"javascript": {
@@ -28,7 +30,7 @@
 		"enabled": true,
 		"actions": {
 			"source": {
-				"organizeImports": "on"
+				"organizeImports": "off"
 			}
 		}
 	}
