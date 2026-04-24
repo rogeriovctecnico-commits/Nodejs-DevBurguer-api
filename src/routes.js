@@ -29,6 +29,24 @@ import CategoryController from "./app/controllers/CategoryController.js";
 
 const routes = new Router();
 
+// Middleware para upload opcional de arquivo
+const uploadOptional = (req, res, next) => {
+	upload.single("file")(req, res, (err) => {
+		// Ignora erros de campo faltante ou arquivo não esperado
+		if (
+			err &&
+			(err.code === "LIMIT_UNEXPECTED_FILE" ||
+				err.message.includes("Field name missing"))
+		) {
+			return next();
+		}
+		if (err) {
+			return next(err);
+		}
+		next();
+	});
+};
+
 // ----------------------
 // Rotas públicas
 // ----------------------
@@ -43,10 +61,10 @@ routes.post("/session", SessionController.store);
 // Rotas privadas (com token)
 // ----------------------
 routes.use("/products", authMiddleware);
-// Cadastro de produto com upload de imagem
+// Cadastro de produto com upload de imagem opcional
 routes.post(
 	"/products",
-	upload.single("file"), // Middleware para upload de arquivo único
+	uploadOptional, // Middleware para upload de arquivo opcional
 	ProductController.store, // Controller que processa o cadastro
 );
 
@@ -55,14 +73,12 @@ routes.get(
 	"/products",
 	ProductController.index, // Controller que lista os produtos
 );
-// rotas de categories
-// Cadastro de categories sem token
+// rotas de categorias com token
+routes.use("/categories", authMiddleware);
 routes.post(
 	"/categories",
 	CategoryController.store, // Controller que processa o cadastro
 );
-// rotas de categorias com token
-routes.use("/categories", authMiddleware);
 // Listagem de produtos
 routes.get(
 	"/categories",

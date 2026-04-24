@@ -35,7 +35,15 @@ class Database {
 
 	init() {
 		// Percorre cada modelo e chama seu método init passando a conexão
-		models.map((model) => model.init(this.connection));
+		models.forEach((model) => {
+			model.init(this.connection);
+		});
+
+		models.forEach((model) => {
+			if (typeof model.associate === "function") {
+				model.associate(this.connection.models);
+			}
+		});
 	}
 }
 

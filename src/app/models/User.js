@@ -64,6 +64,7 @@ class User extends Model {
 				tableName: "users", // Nome da tabela
 			},
 		);
+		return this;
 	}
 }
 

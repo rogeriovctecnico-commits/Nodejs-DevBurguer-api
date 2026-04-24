@@ -24,6 +24,7 @@
 import express from "express"; // Framework web
 import * as Yup from "yup"; // Validação de dados
 import Product from "../models/Products.js"; // Modelo de Produto (Sequelize)
+import Category from "../models/Category.js"; // Modelo de Categoria (Sequelize)
 
 // Configura o Express para servir arquivos estáticos da pasta "uploads"
 const app = express();
@@ -40,7 +41,7 @@ class ProductController {
 				.positive() // Deve ser positivo
 				.required(), // Obrigatório
 			description: Yup.string().optional(), // Campo opcional
-			category: Yup.string().optional(), // Campo opcional
+			category_id: Yup.number().required(), // Campo obrigatório
 			available: Yup.boolean().default(true), // Disponibilidade padrão: true
 			path: Yup.string().optional(), // Caminho da imagem opcional
 		});
@@ -56,7 +57,7 @@ class ProductController {
 		}
 
 		// 3. Extrai dados do corpo da requisição
-		const { name, price, description, category, available } = req.body;
+		const { name, price, description, category_id, available } = req.body;
 		// Extrai nome do arquivo enviado (se houver)
 		const { filename } = req.file || {};
 
@@ -65,19 +66,36 @@ class ProductController {
 			name,
 			price,
 			description,
-			category,
+			category_id,
 			available,
 			path: filename, // salva o nome do arquivo da imagem
 		});
 
-		// 5. Retorna o produto criado com status 201 (Created)
-		return res.status(201).json(newProduct);
+		// 5. Busca o produto criado com a categoria associada
+		const productWithCategory = await Product.findByPk(newProduct.id, {
+			include: [
+				{
+					model: Category,
+					as: "category",
+				},
+			],
+		});
+
+		// 6. Retorna o produto criado com status 201 (Created)
+		return res.status(201).json(productWithCategory);
 	}
 
 	async index(_req, res) {
-		const products = await Product.findAll();
+		const products = await Product.findAll({
+			include: [
+				{
+					model: Category,
+					as: "category",
+				},
+			],
+		});
 
-		return res.status(201).json(products);
+		return res.status(200).json(products);
 	}
 }
 

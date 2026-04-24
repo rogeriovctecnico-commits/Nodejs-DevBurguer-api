@@ -4,6 +4,11 @@ class Category extends Model {
 	static init(sequelize) {
 		super.init(
 			{
+				id: {
+					type: DataTypes.INTEGER,
+					primaryKey: true,
+					autoIncrement: true,
+				},
 				name: {
 					type: DataTypes.STRING,
 					allowNull: false,
@@ -13,9 +18,16 @@ class Category extends Model {
 			{
 				sequelize,
 				tableName: "categories",
-				underscored: true, // usa snake_case (created_at, updated_at)
+				underscored: true,
 			},
 		);
+	}
+
+	static associate(models) {
+		this.hasMany(models.Product, {
+			foreignKey: "category_id",
+			as: "products",
+		});
 	}
 }
 
